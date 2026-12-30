@@ -1,25 +1,23 @@
 from pathlib import Path
 import pandas as pd
 
-folder = Path(__file__).resolve().parent
-trade_file = folder / "trades.csv"
-if not trade_file.exists():
-    trade_file = folder / "DSA210_100.csv"
+data = Path(__file__).resolve().parent / "data"
+if not (data / "daily_trades.csv").exists():
+    raise FileNotFoundError("Run daily_trades.py first.")
 
-trades = pd.read_csv(trade_file, usecols=["date", "market", "side", "asset_type"])
-stocks = trades[trades["asset_type"] == "STOCK"].copy()
-stocks["date"] = pd.to_datetime(stocks["date"], format="%Y-%m-%d")
+daily = pd.read_csv(data / "daily_trades.csv")
+keys = ["market", "previous_session"]
 
-if stocks.empty or stocks["date"].isna().any():
-    raise ValueError("Check the stock orders and their dates.")
-if not stocks["market"].isin(["BIST", "US"]).all() or not stocks["side"].isin(["BUY", "SELL"]).all():
-    raise ValueError("Check the market and side columns.")
+if (daily.groupby(keys)["previous_return_pct"].nunique() > 1).any():
+    raise ValueError("Conflicting returns for the same market session.")
 
-stocks["buy"] = (stocks["side"] == "BUY").astype(int)
-stocks["sell"] = (stocks["side"] == "SELL").astype(int)
+matched = daily["date_status"] == "matched"
+daily["buy_matched"] = daily["buy"].where(matched, 0)
+daily["sell_matched"] = daily["sell"].where(matched, 0)
+daily = daily.rename(columns={"buy": "buy_all", "sell": "sell_all"})
 
-for market in ["BIST", "US"]:
-    market_trades = stocks[stocks["market"] == market]
-    daily = market_trades.groupby("date")[["buy", "sell"]].max()
-    daily.to_csv(folder / ("daily_" + market.lower() + ".csv"))
-    print(market, len(market_trades), "stock orders on", len(daily), "statement dates")
+flags = ["buy_all", "sell_all", "buy_matched", "sell_matched"]
+activity = daily.groupby(keys + ["previous_return_pct"], as_index=False)[flags].max()
+activity.to_csv(data / "activity_by_market.csv", index=False, float_format="%.6f")
+
+print(activity.groupby("market")[flags].sum())
