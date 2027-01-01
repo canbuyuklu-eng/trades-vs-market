@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My trades vs. the market · Mehmet Can Büyüklü</title>
+<meta name="description" content="I compared 301 stock sales with the BIST 100 and the S&P 500 over the same holding periods. Explore my results by market, year and holding time.">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--text:#191c21;--muted:#57616e;--tile:#f5f7fa;--line:#e2e6ec;--axis:#99a2ad;--tr:#196fd1;--us:#d45c16;--shadow:#19345616}
+@media(prefers-color-scheme:dark){:root{--bg:#191a1c;--text:#f2f3f5;--muted:#b4bac3;--tile:#242629;--line:#363a40;--axis:#727a87;--tr:#64afff;--us:#ff9458;--shadow:#0005}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.57 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:auto;padding:42px 24px 60px}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,4.1vw,38px);letter-spacing:-.042em;line-height:1.15;margin:9px 0 12px}
+h2{font-size:22px;line-height:1.28;letter-spacing:-.028em;margin:0 0 6px}
+.by,.small,summary,footer{font-size:13px;color:var(--muted)}.by{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-weight:500}
+.by svg{width:22px;height:18px}.intro{color:var(--muted);max-width:780px;font-size:16px}
+a{color:var(--tr);text-decoration:none}a:hover{text-decoration:underline}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:25px}
+.card{background:var(--tile);border-radius:12px;padding:17px 18px}
+.card strong{display:block;font-size:32px;line-height:1.25;letter-spacing:-.04em;margin-bottom:4px;font-weight:650}
+.card span{font-size:13px;color:var(--muted);display:block}
+.card small{font-size:17px;letter-spacing:0;font-weight:500}
+.tr{color:var(--tr)}.us{color:var(--us)}
+section{margin-top:42px}
+.controls,.legend,.choose{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.controls{justify-content:space-between;margin:16px 0 8px;gap:12px}
+button,select{border:1px solid var(--line);color:var(--text);font:inherit;font-size:13px;background:var(--bg);padding:7px 12px;cursor:pointer;border-radius:8px}
+button:hover,select:hover{border-color:var(--axis)}button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible,.plot:focus-visible{outline:2px solid var(--tr);outline-offset:3px}
+.choose{gap:0;background:var(--tile);padding:3px;border-radius:9px}.choose button{background:none;border-color:transparent;color:var(--muted);padding:5px 12px;border-radius:7px}
+.choose button[aria-pressed=true]{background:var(--bg);border-color:var(--line);color:var(--text);box-shadow:0 1px 3px var(--shadow)}
+.legend button{display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:6px 12px}
+.legend button[aria-pressed=false]{color:var(--muted);text-decoration:line-through}.legend button[aria-pressed=false] i{background:var(--axis)}
+i{display:inline-block;width:10px;height:10px;background:currentColor;border-radius:50%}
+i.us{border-radius:2px}
+.plot{position:relative;min-width:0;touch-action:pan-y;outline-offset:2px}
+.plot svg{display:block;width:100%;height:302px;overflow:visible}.plot text{font-family:inherit;fill:var(--muted);font-size:12px}
+#tip{position:absolute;pointer-events:none;font-size:12px;min-width:160px;padding:10px 13px;border-radius:9px;background:var(--bg);border:1px solid var(--line);box-shadow:0 5px 25px var(--shadow);line-height:1.8}
+#tip b{display:block}#tip div{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#tip i{margin-right:6px;width:8px;height:8px}
+details{margin-top:13px}summary{cursor:pointer;width:fit-content;padding:3px 0}summary:hover{color:var(--text)}
+table{border-collapse:collapse;font-size:13px;width:100%;margin:12px 0}
+td,th{text-align:right;border-bottom:1px solid var(--line);padding:8px 7px}
+td:first-child,th:first-child{text-align:left;padding-left:0}th{font-size:12px;color:var(--muted);font-weight:600}
+.caption{margin-top:8px;max-width:880px;font-size:14px}
+.sep{border-top:1px solid var(--line);padding-top:31px;margin-top:32px}
+.bars{display:grid;gap:16px;margin-top:21px}
+.group{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px;font-size:13px}
+.lanes{border-left:1px solid var(--line);border-right:1px solid var(--line);background:linear-gradient(to right,transparent calc(50% - .5px),var(--axis) calc(50% - .5px),var(--axis) calc(50% + .5px),transparent calc(50% + .5px));padding:3px 0}
+.lane{height:23px;display:flex;align-items:center;position:relative}
+.lane span{border-radius:2px;background:currentColor;position:absolute;height:13px;min-width:1px}
+.lane b{position:absolute;font-size:12px;font-weight:600;color:var(--text)}
+footer{margin-top:36px;border-top:1px solid var(--line);padding-top:20px}
+footer p{margin-top:9px}
+@media(max-width:700px){main{padding:26px 17px 40px}.cards{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:13px}.card strong{font-size:26px}.card span{font-size:12px}.intro{font-size:15px}section{margin-top:34px}.group{grid-template-columns:70px minmax(0,1fr);font-size:12px;gap:4px}.plot svg{height:265px}.legend button{padding:5px 9px}.by{font-size:12px;gap:6px}td,th{font-size:11px;padding:7px 3px}.lane b{font-size:11px}h2{font-size:20px}.controls{gap:10px}.choose button{padding:5px 8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="by"><svg aria-hidden="true" viewBox="0 0 24 20" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13L8 6L15 10L22 2" stroke="var(--tr)"/><path d="M2 18L8 13L15 16L22 10" stroke="var(--us)"/></svg>Mehmet Can Büyüklü <span>·</span> Sabancı University <span>·</span> DSA 210</div>
+<h1>My trades vs. the market</h1>
+<p class="intro">Did my stock picks beat the market? I compared my trades in Türkiye and the US from 2023 to 2026 with the same amounts invested in each local index over the same holding periods. <a class="repo" href="https://github.com/canbuyuklu-eng/trades-vs-market">Code and methods ↗</a></p>
+<div class="cards">
+<div class="card"><strong>301</strong><span>Matched sales out of 348</span></div>
+<div class="card"><strong>47.5%</strong><span>143 sales beat their index</span></div>
+<div class="card"><strong class="tr">+0.12 <small>pp</small></strong><span>Against the BIST 100</span></div>
+<div class="card"><strong class="us">−2.86 <small>pp</small></strong><span>Against the S&amp;P 500</span></div>
+</div>
+</header>
+<section>
+<h2>When did I pull ahead?</h2>
+<p class="small">The gap is my return minus the index return, in percentage points (pp). Above zero, my stocks did better.</p>
+<div class="controls">
+<div class="legend" id="lines" role="group" aria-label="Markets shown on the first chart"></div>
+<div class="choose" id="mode" role="group" aria-label="Group sales"><button aria-pressed="true">Running gap</button><button aria-pressed="false">By exit year</button></div>
+</div>
+<div class="plot" id="plot" role="group" tabindex="0" aria-label="Return gap. Use left and right arrow keys to inspect points, or open the data table below.">
+<svg aria-hidden="true" id="graph"></svg><div id="tip" role="status" hidden></div>
+</div>
+<p class="small" id="explain"></p>
+<p class="caption" id="finding"></p>
+<details><summary>Show chart data</summary><div id="points"></div></details>
+</section>
+<section class="sep">
+<h2>Which trades did better?</h2>
+<p class="small" id="measure"></p>
+<div class="controls">
+<div class="legend" id="bars" role="group" aria-label="Markets in the group comparison"></div>
+<select id="split" aria-label="Compare sales by"><option value="held">Holding period</option><option value="size">Trade size</option></select>
+</div>
+<div class="bars" id="comparison"></div>
+<p class="caption" id="comment"></p>
+<details><summary>Show group data</summary><div id="groups"></div></details>
+</section>
+<section class="sep">
+<h2>Did I consistently beat the market?</h2>
+<p>My Turkish stocks returned −0.47% against −0.59% for the BIST 100. In the US, my stocks returned −1.58% against +1.28% for the S&amp;P 500. Neither difference was statistically significant at the 5% level.</p>
+<details>
+<summary>Explore the five hypothesis tests</summary>
+<p class="small">The first test asks whether the overall gap differs from zero. The other four compare the same stock across two groups. The table shows two-sided p-values before adjustment.</p>
+<table><thead><tr><th>Comparison</th><th>Türkiye</th><th>US</th></tr></thead>
+<tbody id="tests"></tbody></table>
+<p class="small">I grouped sales by stock and flipped the signs of stock contributions for the first test. The 95% bootstrap intervals were −1.77 to +2.28 pp for Türkiye and −8.85 to +4.42 pp for the US. For the other tests, each stock represented in both groups had one vote. I excluded ties and used exact sign tests. All eight exploratory p-values were 1.000 after Holm correction.</p>
+<p class="caption">For example, the 8–30 day group beat other holding periods for 13 of 28 Turkish stocks and 6 of 10 US stocks. A few large trades can drive the overall average.</p>
+<p><button id="download">Download test results ↓</button></p>
+</details>
+</section>
+<section>
+<h2>Could I predict a win at purchase?</h2>
+<p>Across 134 purchases tested from 2024 to 2026, logistic regression predicted the correct outcome 61.2% of the time. A simple historical win rate scored 54.5%. Each year I trained the models only on outcomes already known at the start of that year.</p>
+<details><summary>Compare model scores</summary>
+<table><thead><tr><th>Model</th><th>Accuracy</th><th>F1</th><th>Brier score</th></tr></thead><tbody id="models"></tbody></table>
+<p class="small">Higher accuracy and F1 are better. A lower Brier score means the predicted probabilities were closer to the outcomes. The decision tree had the best average Brier score, but in 2025 all three models scored worse than the historical rate. Only fully sold purchases with an earlier purchase in the same market qualify.</p>
+</details>
+</section>
+<footer>
+<strong>About the data</strong>
+<p>I matched each sale to the oldest available shares first, using my Midas statement from 24 February 2023 to 28 December 2026. I excluded 18 sales with inventory issues and 29 with unmatched dates. I weighted the returns in each market by the original cost of shares sold, in local currency. I calculated each gap before rounding the two returns.</p>
+<p>I used index closing prices on the same purchase and sale dates. These gross returns exclude dividends, fees, taxes and unsold shares. They describe my closed trades and cannot measure the growth of my entire account.</p>
+<p><a class="repo" href="https://github.com/canbuyuklu-eng/trades-vs-market">View project on GitHub ↗</a></p>
+</footer>
+</main>
+<script>
+const data={"timeline": {"BIST": [["2023-03", 4, 3.39966, -0.03912], ["2023-04", 7, 4.67659, -3.92031], ["2023-05", 11, -4.59669, -7.94073], ["2023-07", 13, -2.42162, -4.71603], ["2023-08", 31, -0.83016, 1.44377], ["2023-09", 48, 2.53552, 0.92822], ["2023-10", 120, 0.40985, -0.48519], ["2023-11", 136, -0.02776, -0.26289], ["2023-12", 148, -0.37925, -0.45293], ["2024-01", 155, -0.29832, -0.39871], ["2024-02", 166, 0.37825, 0.16814], ["2024-03", 177, 0.54768, 0.29342], ["2024-04", 179, 0.53775, 0.29519], ["2024-07", 189, 0.66174, 0.36295], ["2024-08", 200, -0.05383, -0.31707], ["2024-09", 209, -0.30646, -0.47865], ["2025-01", 210, -0.30223, -0.472], ["2025-04", 211, -0.15584, -0.4755], ["2025-08", 221, 0.93878, 0.42272], ["2025-09", 226, 0.42246, -0.07319], ["2026-05", 227, 0.13027, -0.4831], ["2026-06", 228, -0.03793, -0.50868], ["2026-07", 230, 0.02431, -0.50843], ["2026-08", 233, 0.49235, -0.53183], ["2026-09", 234, -0.35007, -0.54197], ["2026-10", 235, -0.46745, -0.5859]], "US": [["2023-05", 3, 14.09214, 1.46081], ["2023-06", 5, 27.43787, 4.68188], ["2023-07", 9, 21.58346, 5.57514], ["2023-08", 23, 16.00958, 6.02158], ["2023-09", 29, 9.03812, 4.11806], ["2023-10", 30, 8.98399, 3.97234], ["2023-11", 31, 8.79017, 3.78902], ["2023-12", 32, 7.72118, 4.00857], ["2024-01", 33, 6.89857, 4.02894], ["2024-04", 43, 2.00938, 2.77965], ["2024-10", 44, 3.14852, 2.93076], ["2024-11", 45, 4.58542, 2.97953], ["2025-02", 46, 1.92593, 2.38739], ["2025-03", 47, 1.91992, 2.38645], ["2025-04", 57, -1.47002, 1.33074], ["2025-10", 58, -1.75834, 1.35686], ["2026-02", 60, -2.23809, 1.4481], ["2026-06", 63, -0.42648, 0.97634], ["2026-08", 64, -0.55761, 1.15306], ["2026-10", 66, -1.57826, 1.27781]]}, "annual": {"BIST": [[2023, 148, -0.379249, -0.452931], [2024, 61, -0.193448, -0.518582], [2025, 17, 2.49469, 1.079495], [2026, 9, -7.064282, -4.386632]], "US": [[2023, 32, 7.721183, 4.008574], [2024, 13, 3.375419, 2.582459], [2025, 13, -10.165213, -0.793543], [2026, 8, -1.28845, 1.150599]]}, "held": {"BIST": [["0–7 days", 149, 0.16432, 42.633598], ["8–30 days", 112, 1.366767, 42.725866], ["31–90 days", 38, -5.067135, 14.235202], ["91+ days", 5, 45.82674, 0.405334]], "US": [["0–7 days", 6, 1.001115, 3.264453], ["8–30 days", 20, 5.492611, 43.274429], ["31–90 days", 22, -13.238823, 23.34109], ["91+ days", 29, -7.222962, 30.120028]]}, "size": {"BIST": [["Smaller", 118, 4.022046], ["Larger", 117, -0.534091]], "US": [["Smaller", 33, 6.758628], ["Larger", 33, -3.47368]]}};
+const $ = id => document.getElementById(id)
+const markets=['BIST','US']
+const labels={BIST:'BIST 100',US:'S&P 500'},colors={BIST:'tr',US:'us'}
+if(location.pathname.startsWith('/stockmovesandmytrades/')) document.querySelectorAll('.repo').forEach(a=>a.href='https://github.com/canbuyuklu-eng/stockmovesandmytrades')
+const sign=(v,unit='')=>(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(2)+unit
+const month=n=>('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[n%12])+' '+(2023+Math.floor(n/12))
+const dot=m=>'<i class="'+colors[m]+'"></i>'
+function table(header,rows){
+ return '<table><thead><tr>'+header.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const active={lines:[...markets],bars:[...markets]}
+function legend(id,update){
+ const root=$(id)
+ root.innerHTML=markets.map(m=>'<button aria-pressed="true">'+dot(m)+'vs. '+labels[m]+'</button>').join('')
+ Array.from(root.children).forEach((btn,i)=>btn.onclick=()=>{
+   const m=markets[i],keys=active[id]
+   if(keys.length===1&&keys[0]===m) active[id]=markets.filter(k=>k!==m)
+   else active[id]=markets.filter(k=>k===m?!keys.includes(k):keys.includes(k))
+   Array.from(root.children).forEach((b,j)=>b.setAttribute('aria-pressed',active[id].includes(markets[j])))
+   update()
+ })
+}
+let yearly=false, cursor=-1, ticks=[], chartW=0
+const plot=$('plot'),svg=$('graph'),tip=$('tip')
+function reset(){tip.hidden=true;cursor=-1;if($('guide'))$('guide').setAttribute('visibility','hidden')}
+function draw(){
+ reset()
+ const show=active.lines, w=svg.clientWidth,h=svg.clientHeight
+ if(!w)return
+ chartW=w
+ const small=w<550,left=small?34:43,right=w-(small?12:18),width=right-left,top=19,base=h-34
+ const count=yearly?4:48
+ ticks=Array.from({length:count},(_,i)=>({title:yearly?String(2023+i):month(i),rows:{},x:left+(yearly?(i+.5)/4:i/47)*width}))
+ let rows=[],limits=[0]
+ for(const m of show){
+   const list=yearly?data.annual[m]:data.timeline[m]
+   for(const [key,n,a,b] of list){
+     const i=yearly?key-2023:(Number(key.slice(0,4))-2023)*12+Number(key.slice(5))-1
+     const result={n,a,b,d:a-b}
+     ticks[i].rows[m]=result;limits.push(a-b)
+     rows.push([ticks[i].title,labels[m],n,sign(a,'%'),sign(b,'%'),sign(a-b)])
+   }
+   if(!yearly){
+     let last
+     for(const t of ticks){if(t.rows[m])last=t.rows[m];else if(last)t.rows[m]=last}
+   }
+ }
+ const lo=Math.min(...limits),hi=Math.max(...limits)
+ const step=[.1,.2,.5,1,2,2.5,5,10,20].find(n=>(hi-lo)/n<=6)||25
+ const bottom=Math.min(-step,Math.floor(lo/step)*step),upper=Math.max(step,Math.ceil(hi/step)*step)
+ const y=v=>base-(base-top)*(v-bottom)/(upper-bottom)
+ const line=(x,y,x2,y2,stroke='var(--line)',more='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" '+more+'/>'
+ let s=''
+ for(let j=bottom;j<upper+.0001;j+=step){
+   s+=line(left,y(j),right,y(j),j===0?'var(--axis)':'var(--line)')
+   s+='<text x="'+(left-8)+'" y="'+(y(j)+4)+'" text-anchor="end">'+(j>0?'+':'')+Number(j.toFixed(2))+'</text>'
+ }
+ for(let j=0;j<4;j++){
+   const x=left+width*j/4
+   if(j>0)s+=line(x,top,x,base,'var(--line)','stroke-dasharray="3 5"')
+   s+='<text x="'+(x+width/8)+'" y="'+(base+23)+'" text-anchor="middle">'+(2023+j)+'</text>'
+ }
+ show.forEach((m,k)=>{
+   const color='var(--'+colors[m]+')',bw=Math.min(49,width/4*.33)
+   let path='',marks='',last
+   for(const t of ticks){
+     const r=t.rows[m];if(!r)continue
+     const v=y(r.d)
+     if(yearly){
+       const x=t.x+(k-(show.length-1)/2)*(bw+4)-bw/2
+       s+='<rect x="'+x+'" y="'+Math.min(v,y(0))+'" rx="2" width="'+bw+'" height="'+Math.max(1,Math.abs(v-y(0)))+'" fill="'+color+'"/>'
+       if(!small)s+='<text x="'+(x+bw/2)+'" y="'+(v+(r.d>=0?-6:15))+'" text-anchor="middle" style="fill:'+color+'">'+sign(r.d)+'</text>'
+     }else{
+       path+=last?' H'+t.x+' V'+v:'M'+t.x+' '+v
+       if(last!==r) marks+='<circle cx="'+t.x+'" cy="'+v+'" r="2.7" fill="'+color+'"/>'
+       last=r
+     }
+   }
+   if(!yearly)s+='<path d="'+path+'" stroke="'+color+'" fill="none" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>'+marks
+ })
+ svg.innerHTML=s+'<g id="guide" visibility="hidden">'+line(0,top,0,base,'var(--muted)','stroke-dasharray="4 4"')+'</g>'
+ $('points').innerHTML=table([yearly?'Year':'As of','Index','Sales','Stocks','Index return','Gap (pp)'],rows)
+ $('explain').textContent=yearly?'Only sales closed in each year count. Hover or tap a year for the figures.':'Each point includes all sales through that month. Lines start after at least three sales and stay flat between exits. Hover or tap for figures.'
+ $('finding').textContent=show.length===2?(yearly?'I beat both benchmarks in 2023 and 2024. In 2025 the markets diverged, and in 2026 both groups of sales lagged their benchmarks.':'My early lead in the US disappeared in 2025. My Turkish trades finished just above the index, even though both lost money.'):(show[0]==='BIST'?'My 2025 sales beat the BIST 100 by 1.42 pp. In 2026, the nine eligible sales trailed it by 2.68 pp.':'My US sales beat the S&P 500 in 2023 and 2024. The 13 sales in 2025 fell behind by 9.37 pp.')
+}
+function inspect(index){
+ cursor=Math.min(ticks.length-1,Math.max(0,index))
+ const t=ticks[cursor]
+ $('guide').setAttribute('transform','translate('+t.x+',0)')
+ $('guide').setAttribute('visibility','visible')
+ let html='<b>'+t.title+'</b>'
+ for(const m of active.lines){
+    const r=t.rows[m]
+    html+='<div><span>'+dot(m)+labels[m]+'</span><strong>'+(r?sign(r.d,' pp'):'—')+'</strong></div>'
+    if(r)html+='<span class="small">'+r.n+' sales · '+sign(r.a,'%')+' vs '+sign(r.b,'%')+'</span>'
+    else html+='<span class="small">Fewer than 3 sales</span>'
+ }
+ tip.innerHTML=html;tip.hidden=false
+ const tw=tip.offsetWidth
+ tip.style.left=Math.max(0,Math.min(chartW-tw,(t.x+tw+14<chartW?t.x+12:t.x-tw-12)))+'px'
+ tip.style.top='12px'
+}
+function track(e){const x=e.clientX-plot.getBoundingClientRect().left;inspect(Math.round((x-ticks[0].x)/(ticks[1].x-ticks[0].x)))}
+plot.onpointermove=track;plot.onpointerdown=track
+plot.onpointerleave=e=>{if(e.pointerType!=='touch')reset()}
+document.addEventListener('pointerdown',e=>{if(!plot.contains(e.target))reset()})
+plot.onblur=reset
+plot.onkeydown=e=>{
+ if(e.key==='Escape')reset()
+ if(['ArrowLeft','ArrowRight','End','Home'].includes(e.key)){
+   e.preventDefault()
+   inspect(e.key==='End'?ticks.length-1:e.key==='Home'?0:cursor<0?(e.key==='ArrowLeft'?ticks.length-1:0):cursor+(e.key==='ArrowLeft'?-1:1))
+ }
+}
+const choices=Array.from($('mode').children)
+choices.forEach((b,i)=>b.onclick=()=>{
+ yearly=!!i
+ choices.forEach(t=>t.setAttribute('aria-pressed',t===b))
+ draw()
+})
+function compare(){
+ const held=$('split').value==='held',source=held?data.held:data.size,show=active.bars
+ const max=Math.max(...show.flatMap(m=>source[m].map(r=>Math.abs(r[2]))))
+ let rows=[],html=''
+ const space=Math.max(12,Math.min(42,50-62/(Math.max(160,$('comparison').clientWidth-104))*100))
+ source.BIST.forEach(([name],i)=>{
+   html+='<div class="group"><span>'+name+'</span><div class="lanes">'
+   for(const m of show){
+     const [,n,gap,share]=source[m][i],length=space*Math.abs(gap)/max
+     const label=name+' · '+labels[m]+' · '+n+(held?' portions':' sales')+' · '+sign(gap,' pp')
+     html+='<div class="lane '+colors[m]+'" title="'+label+'" role="img" aria-label="'+label+'"><span style="width:'+length+'%;left:'+(gap>0?50:50-length)+'%"></span><b style="'+(gap>=0?'left':'right')+':calc('+(50+length)+'% + 5px)">'+sign(gap)+'</b></div>'
+     rows.push([name,labels[m],n,sign(gap),...(held?[share.toFixed(2)+'%']:[])])
+   }
+   html+='</div></div>'
+ })
+ $('comparison').innerHTML=html
+ $('measure').textContent=held?'Gap in pp by calendar days held. One sale can include shares bought on different dates, giving 381 matched portions.':'Gap in pp by original cost of shares sold. I split sales at the median cost in each market.'
+ $('groups').innerHTML=table([held?'Days held':'Size','Index',held?'Portions':'Sales','Gap (pp)',...(held?['Cost share']:[])],rows)
+ const take=held?{
+   BIST:'The +45.83 pp result came from just five portions, or 0.41% of Turkish purchase cost.',
+   US:'The 8–30 day group had the largest US lead at +5.49 pp. It accounted for 43.27% of US purchase cost.',
+   both:'The 8–30 day group beat both indices and accounted for about 43% of purchase cost in each market. The large Turkish gain at 91+ days came from just five portions, or 0.41% of cost.'
+ }:{
+   BIST:'Smaller Turkish sales led even when I recalculated the median separately for each year.',
+   US:'The smaller US sales mostly came from 2023. When I split sales within each year, larger sales led instead.',
+   both:'Smaller sales led in both markets. Splitting each year separately reversed that pattern in the US, where 27 of the 33 smaller sales came from 2023.'
+ }
+ $('comment').textContent=take[show.length===2?'both':show[0]]
+}
+const tests=[["My return vs. the index", 0.916804, 0.509675], ["Smaller vs. larger sales", 0.838819742, 0.1796875], ["Buying after a fall vs. a rise", 0.86416624, 0.6875], ["8\u201330 days vs. other holding periods", 0.850554019, 0.75390625], ["Repeat vs. first observed purchases", 0.877614329, 0.145996094]]
+$('tests').innerHTML=tests.map(([q,a,b])=>'<tr><td>'+q+'</td><td>'+a.toFixed(3)+'</td><td>'+b.toFixed(3)+'</td></tr>').join('')
+$('models').innerHTML=[["Historical rate", 0.544776, 0.0, 0.248962], ["Logistic regression", 0.61194, 0.48, 0.243617], ["Decision tree", 0.597015, 0.490566, 0.238301], ["Random forest", 0.604478, 0.495238, 0.239924]].map(([name,a,f,b])=>'<tr><td>'+name+'</td><td>'+(a*100).toFixed(1)+'%</td><td>'+f.toFixed(3)+'</td><td>'+b.toFixed(4)+'</td></tr>').join('')
+$('download').onclick=()=>{
+ const file=['test,comparison,market,p_raw,p_holm'].concat(tests.flatMap(([q,...values],i)=>values.map((v,k)=>['H'+(i+1),q,markets[k],v,i?1:''].join(',')))).join('\n')
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([file],{type:'text/csv'}))
+ link.download='hypotheses.csv';link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+$('split').onchange=compare
+legend('lines',draw);legend('bars',compare)
+draw();compare()
+new ResizeObserver(()=>{if(svg.clientWidth!==chartW){draw();compare()}}).observe(plot)
+</script>
+</body>
+</html>
