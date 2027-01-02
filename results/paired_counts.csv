@@ -1,0 +1,9 @@
+test,market,group_a,group_b,stocks_seen,paired,ahead,behind,ties,median_diff_pp
+H2,BIST,Smaller,Larger,84,24,11,13,0,-0.379612
+H2,US,Smaller,Larger,39,9,7,2,0,11.449501
+H3,BIST,After a fall,After a rise,84,34,18,16,0,0.270436
+H3,US,After a fall,After a rise,39,6,2,4,0,-7.389573
+H4,BIST,8 to 30 days,Other durations,84,28,13,15,0,-0.312819
+H4,US,8 to 30 days,Other durations,39,10,6,4,0,6.383804
+H5,BIST,Repeat purchase,First observed purchase,84,43,20,22,1,-0.386563
+H5,US,Repeat purchase,First observed purchase,39,12,3,9,0,-11.095372

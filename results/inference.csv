@@ -1,0 +1,9 @@
+market,cluster,clusters,comparison,estimate_pp,low_pp,high_pp,p_two_sided,draws
+BIST,symbol,84,All sales,0.118453,-1.765300,2.280613,0.916804,20000
+BIST,symbol,84,Smaller minus larger,4.556137,0.529847,9.971835,,20000
+BIST,month,26,All sales,0.118453,-2.393849,2.116943,0.916404,20000
+BIST,month,26,Smaller minus larger,4.556137,0.614852,12.247343,,20000
+US,symbol,39,All sales,-2.856067,-8.853349,4.417144,0.509675,20000
+US,symbol,39,Smaller minus larger,10.232308,-1.463241,20.921367,,20000
+US,month,21,All sales,-2.856067,-7.486731,2.257521,0.303985,20000
+US,month,21,Smaller minus larger,10.232308,1.927539,21.156360,,20000

@@ -1,0 +1,9 @@
+test,market,group_a,group_b,stocks_seen,paired,ahead,behind,ties,median_diff_pp,p_raw,p_holm,reject_at_5pct
+H2,BIST,Smaller,Larger,84,24,11,13,0,-0.379612000,0.838819742,1.000000000,False
+H2,US,Smaller,Larger,39,9,7,2,0,11.449501000,0.179687500,1.000000000,False
+H3,BIST,After a fall,After a rise,84,34,18,16,0,0.270436000,0.864166240,1.000000000,False
+H3,US,After a fall,After a rise,39,6,2,4,0,-7.389573000,0.687500000,1.000000000,False
+H4,BIST,8 to 30 days,Other durations,84,28,13,15,0,-0.312819000,0.850554019,1.000000000,False
+H4,US,8 to 30 days,Other durations,39,10,6,4,0,6.383804000,0.753906250,1.000000000,False
+H5,BIST,Repeat purchase,First observed purchase,84,43,20,22,1,-0.386563000,0.877614329,1.000000000,False
+H5,US,Repeat purchase,First observed purchase,39,12,3,9,0,-11.095372000,0.145996094,1.000000000,False
