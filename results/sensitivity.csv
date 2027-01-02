@@ -1,0 +1,9 @@
+market,scenario,sales,gap_pp,smaller_n,smaller_pp,larger_n,larger_pp
+BIST,All eligible sales,235,0.118453,118,4.022046,117,-0.534091
+BIST,Within-year median,235,0.118453,119,2.886523,116,-0.564621
+BIST,Omit best sale,234,0.074627,117,3.719623,117,-0.534091
+BIST,No same-day lots,205,0.121288,109,4.282662,96,-0.643622
+US,All eligible sales,66,-2.856067,33,6.758628,33,-3.473680
+US,Within-year median,66,-2.856067,34,-7.806426,32,-1.302013
+US,Omit best sale,65,-2.948656,32,5.455992,33,-3.473680
+US,No same-day lots,64,-2.915016,32,7.409509,32,-3.572009
